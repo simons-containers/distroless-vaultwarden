@@ -27,9 +27,8 @@ jobs:
               | awk -F/ '!/\^\{\}/ {gsub("^v", "", $3); print $3}' \
               | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
               | sort -V | tail -1)
-            BW_WEB=$(git ls-remote --tags https://github.com/dani-garcia/bw_web_builds \
-              | awk -F/ '!/\^\{\}/ {gsub("^v", "", $3); print $3}' \
-              | grep -E '^[0-9]{4}\.' \
+            BW_WEB=$(curl -sfL 'https://api.github.com/repos/dani-garcia/bw_web_builds/releases?per_page=100' \
+              | jq -r '.[] | select(.draft == false) | (.tag_name) as $tag | select($tag | test("^v[0-9]{4}\\.")) | select(any(.assets[]; .name == ("bw_web_" + $tag + ".tar.gz"))) | $tag | sub("^v"; "")' \
               | sort -V | tail -1)
             GCC=$(curl -sf https://ftp.gnu.org/gnu/gcc/ \
               | grep -o 'gcc-[0-9]\+\.[0-9]\+\.[0-9]\+/' \
